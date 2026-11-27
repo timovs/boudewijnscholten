@@ -1,0 +1,33 @@
+backend:
+  name: github
+  repo: timovs/boudewijnscholten
+  branch: main
+
+media_folder: "media"
+
+collections:
+  - name: "site"
+    label: "Site"
+    files:
+      - name: "archive"
+        label: "Archive & Listen"
+        file: "content/archive.json"
+        format: "json"
+        fields:
+          - name: "entries"
+            label: "Archive entries"
+            label_singular: "entry"
+            widget: "list"
+            summary: "{{fields.artist}} — {{fields.title}} ({{fields.year}})"
+            fields:
+              - { name: "category", label: "Category", widget: "select", options: ["Music", "Mixing / Mastering", "Theatre", "Film"] }
+              - { name: "artist", label: "Artist / Company", widget: "string" }
+              - { name: "title", label: "Title", widget: "string" }
+              - { name: "year", label: "Year", widget: "number", value_type: "int", min: 1900, max: 2100 }
+              - { name: "credit", label: "Credit", widget: "string", required: false }
+              - { name: "link", label: "Archive link (HTTPS)", widget: "string", required: false }
+              - name: "player"
+                label: "SoundCloud or YouTube link"
+                widget: "string"
+                required: false
+                hint: "Fill this in to add a player to Listen. Leave blank to show the entry only in Archive."

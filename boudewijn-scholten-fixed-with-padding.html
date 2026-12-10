@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boudewijn Scholten</title>
+
+<style>
+@font-face {
+  font-family: 'Decima Mono Pro';
+  src: url('DecimaMonoPro.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; }
+em, i { font-style: normal; }
+
+:root {
+  --ink:#111;
+  --muted:#777;
+  --rule:#c9c9c9;
+}
+
+html { scroll-behavior:smooth; }
+
+body {
+  margin:0;
+  padding:34px 38px;
+  background:#fff;
+  color:var(--ink);
+  font-family:'Decima Mono Pro', monospace;
+  font-size:12px;
+  line-height:1.5;
+}
+
+a { color:inherit; text-decoration:none; }
+a:hover { opacity:.5; }
+
+.shell {
+  width:100%;
+  max-width:1400px;
+  min-height:calc(100vh - 68px);
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:150px minmax(0, 1fr);
+  column-gap:64px;
+}
+
+.sidebar {
+  align-self:start;
+  position:sticky;
+  top:34px;
+}
+
+.brand {
+  display:block;
+  font-size:12px;
+  letter-spacing:-.02em;
+  margin:0 0 42px;
+}
+
+.tabs {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:7px;
+}
+
+.sidebar-image {
+  display:block;
+  width:100%;
+  max-width:150px;
+  height:auto;
+  margin-top:34px;
+}
+
+.tab {
+  appearance:none;
+  border:0;
+  background:none;
+  padding:0;
+  margin:0;
+  color:var(--muted);
+  font:inherit;
+  font-size:12px;
+  text-align:left;
+  cursor:pointer;
+}
+
+.tab::before {
+  content:"";
+  display:inline-block;
+  width:0;
+  margin-right:0;
+}
+
+.tab.active { color:var(--ink); }
+
+.tab.active::before {
+  content:"";
+  width:12px;
+  height:5px;
+  margin-right:2px;
+  background-image:radial-gradient(circle, #111 1.25px, transparent 1.4px);
+  background-size:7px 5px;
+  background-position:left center;
+  background-repeat:no-repeat;
+  vertical-align:middle;
+  transform:translateY(-1px);
+}
+
+.content {
+  min-width:0;
+  max-width:none;
+}
+
+.panel {
+  display:none;
+  min-width:0;
+  width:100%;
+  max-width:750px;
+  margin:0 auto;
+}
+
+.panel.active { display:block; }
+
+.intro {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 112px;
+  gap:28px;
+  align-items:start;
+  padding:0 0 28px;
+  margin:0 0 28px;
+}
+
+.intro h1 {
+  font-size:20px;
+  line-height:1.1;
+  font-weight:normal;
+  letter-spacing:-.045em;
+  margin:0 0 12px;
+}
+
+.intro p {
+  max-width:480px;
+  margin:0;
+}
+
+/* RECTANGULAR PORTRAIT */
+.portrait {
+  display:block;
+  width:120px;
+  height:152px;
+  object-fit:cover;
+  border-radius:0;
+}
+
+.panel-title {
+  display:flex;
+  justify-content:space-between;
+  gap:20px;
+  align-items:baseline;
+  padding:0 0 10px;
+  margin:0 0 18px;
+  font-size:10px;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+
+.info-block { max-width:520px; }
+
+#info, #archive, #music {
+  padding-top:32px;
+  max-width:750px;
+  width:100%;
+  margin-left:auto;
+  margin-right:auto;
+}
+
+#info .intro {
+  grid-template-columns:minmax(0,1fr) 120px;
+  gap:28px;
+  padding:0;
+  margin:0 0 24px;
+}
+
+#info .panel-title { display:none; }
+
+.info-block p { margin:0 0 12px; }
+
+.contact { margin-top:24px; }
+
+.year {
+  display:grid;
+  grid-template-columns:48px minmax(0,1fr);
+  gap:22px;
+  padding:17px 0 20px;
+}
+
+.archive-category { margin:15px 0 21px; }
+
+.archive-heading {
+  margin:0 0 9px;
+  padding:0 0 6px;
+  font-family:'Decima Mono Pro', monospace;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:0;
+}
+
+.archive-entries { min-width:0; }
+
+.archive-entry {
+  display:flex;
+  align-items:baseline;
+  gap:7px;
+  margin:0 0 5px;
+  min-width:0;
+  font-family:'Decima Mono Pro', monospace;
+  font-size:12px;
+  font-weight:400;
+  letter-spacing:0;
+  line-height:1.35;
+}
+
+.archive-description {
+  flex:0 1 auto;
+  min-width:0;
+  font:inherit;
+}
+
+.archive-description strong {
+  font:inherit;
+  font-weight:400;
+}
+
+.archive-entry .dots {
+  flex:1 1 auto;
+  min-width:12px;
+  height:5px;
+  background-image:radial-gradient(circle, #111 1.25px, transparent 1.4px);
+  background-size:7px 5px;
+  background-position:left center;
+  background-repeat:repeat-x;
+  transform:translateY(-2px);
+}
+
+.archive-entry .role {
+  flex:0 0 150px;
+  min-width:0;
+  color:var(--ink);
+  font:inherit;
+  text-align:left;
+  white-space:normal;
+}
+
+.archive-description a {
+  text-decoration:underline;
+  text-decoration-style:dotted;
+  text-underline-offset:2px;
+}
+
+.year-label {
+  font-size:13px;
+  letter-spacing:-.04em;
+}
+
+.entries { min-width:0; }
+
+.subhead {
+  margin:0 0 10px;
+  color:var(--muted);
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+
+.entry {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:14px;
+  align-items:baseline;
+  margin:0 0 6px;
+}
+
+.entry-main {
+  display:flex;
+  min-width:0;
+  align-items:baseline;
+  gap:7px;
+}
+
+.entry-title { white-space:normal; }
+
+.dots {
+  flex:1;
+  min-width:12px;
+  height:4px;
+  background-image:radial-gradient(circle, #777 1.15px, transparent 1.3px);
+  background-size:6px 4px;
+  background-position:left center;
+  background-repeat:repeat-x;
+  transform:translateY(-2px);
+}
+
+.role {
+  color:var(--muted);
+  text-align:right;
+  white-space:nowrap;
+  font-size:10px;
+}
+
+.music-category {
+  margin:24px 0 12px;
+  padding-bottom:8px;
+  font-size:10px;
+  font-weight:normal;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+
+.music-item { margin:0 0 28px; }
+.music-title { margin:0 0 3px; }
+
+.music-meta {
+  color:var(--muted);
+  font-size:10px;
+  margin-bottom:8px;
+}
+
+.spotify {
+  display:block;
+  width:100%;
+  max-width:560px;
+  border:0;
+  border-radius:0;
+}
+
+.soundcloud {
+  display:block;
+  width:100%;
+  height:166px;
+  border:0;
+}
+
+.youtube, .vimeo {
+  display:block;
+  width:100%;
+  max-width:560px;
+  aspect-ratio:16/9;
+  border:0;
+}
+
+footer {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 22px;
+  margin-top:48px;
+  padding-top:10px;
+  color:var(--muted);
+  font-size:9px;
+}
+
+@media (max-width:700px) {
+  body { padding:22px 18px; }
+
+  .shell {
+    display:block;
+    min-height:0;
+  }
+
+  .sidebar {
+    position:static;
+    display:block;
+    margin-bottom:34px;
+  }
+
+  .brand { margin:0 0 20px; }
+
+  .tabs {
+    flex-direction:row;
+    gap:15px;
+  }
+
+  .sidebar-image {
+    width:112px;
+    margin-top:22px;
+  }
+
+  .tab.active::before { width:auto; margin-right:4px; }
+
+  #info, #archive, #music { padding-top:24px; }
+
+  #info .intro {
+    grid-template-columns:minmax(0,1fr) 84px;
+    gap:16px;
+  }
+
+  .portrait {
+    width:84px;
+    height:107px;
+  }
+
+  .year {
+    grid-template-columns:36px minmax(0,1fr);
+    gap:12px;
+  }
+
+  .archive-entry {
+    display:block;
+    margin-bottom:7px;
+  }
+
+  .archive-entry .dots { display:none; }
+
+  .archive-entry .role {
+    display:block;
+    margin-top:1px;
+    text-align:left;
+    white-space:normal;
+  }
+
+  .entry {
+    grid-template-columns:1fr;
+    gap:1px;
+    margin-bottom:10px;
+  }
+
+  .dots { display:none; }
+
+  .role {
+    text-align:left;
+    white-space:normal;
+  }
+}
+
+@media (max-width:420px) {
+  .sidebar { display:block; }
+  .brand { margin-bottom:20px; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto; }
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="shell">
+
+  <aside class="sidebar">
+
+    <a class="brand" href="#info">BOUDEWIJN SCHOLTEN</a>
+
+    <nav class="tabs" aria-label="Main navigation">
+      <button class="tab active" data-tab="info" aria-selected="true">Info</button>
+      <button class="tab" data-tab="archive" aria-selected="false">Archive</button>
+      <button class="tab" data-tab="music" aria-selected="false">Music</button>
+    </nav>
+
+    <img class="sidebar-image" src="image/speakertower.png" alt="Speaker tower">
+
+  </aside>
+
+  <main class="content">
+
+      <!-- INFO -->
+
+      <section class="panel active" id="info">
+
+        <section class="intro">
+
+          <div>
+            <h1>Boudewijn Scholten</h1>
+            <p>Boudewijn Scholten is a musician, producer, mixing and mastering engineer, and theatre composer. He makes and produces music, mixes and masters recordings for other artists, and writes music for theatre productions.</p>
+          </div>
+
+          <img class="portrait" src="image/boudyfoto.jpg" alt="Boudewijn Scholten">
+
+        </section>
+
+        <div class="info-block">
+          <p>Based in Amsterdam, the Netherlands.</p>
+          <div class="contact">
+            <a href="mailto:EMAIL-ADDRESS-HERE">EMAIL-ADDRESS-HERE</a>
+          </div>
+        </div>
+
+      </section>
+
+
+      <!-- ARCHIVE -->
+
+      <section class="panel" id="archive">
+
+        <div class="panel-title">Selected credits / Newest first</div>
+
+        <section class="archive-category">
+          <h2 class="archive-heading">Mixing &amp; mastering</h2>
+
+          <div class="archive-entries">
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> From 2, <em>Indie Stock</em>, NL — <a href="https://open.spotify.com/album/5Vt8cJovqRfmj2ep2XObKA">Spotify</a></span><span class="dots"></span><span class="role">producer</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> ity, <em>Bore Out</em>, NL — <a href="https://open.spotify.com/track/5yLzUSA5q4sk1d3SXHCpgk">Spotify</a></span><span class="dots"></span><span class="role">producer · prod. Go Me</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> Bby Eco, <em>Fi</em>, NL — <a href="https://open.spotify.com/track/4EUEFQWQcWsLbQSw2Bg6EJ">Spotify</a></span><span class="dots"></span><span class="role">co-producer</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> Bby Eco, <em>Hermès Women's Spring-Summer 2027 Runway Show</em> — <a href="https://www.youtube.com/live/nPImFW81PUs?t=705">Runway show</a></span><span class="dots"></span><span class="role">co-production / music</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> a fungus, <em>Field Relief</em>, NL — <a href="https://open.spotify.com/album/5kTU3vt2DzIXyNteROC3Hw">Spotify</a></span><span class="dots"></span><span class="role">producer</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> Gotu Jim, <em>Spookstad</em>, NL — <a href="https://open.spotify.com/track/3qyLLWhRPJyqhlNe2VRVGi">Spotify</a></span><span class="dots"></span><span class="role">co-producer</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> Go Me, <em>Don't Forget To Shake It / Play Button</em>, NL — <a href="https://open.spotify.com/album/3ZAQYJYEuTq1j9l272jfYQ">Spotify</a></span><span class="dots"></span><span class="role">producer</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> Not A Fan, <em>Real Parties</em>, NL — <a href="https://open.spotify.com/track/3MmwUViMcEjlEkw1p1C1Ma">Spotify</a></span><span class="dots"></span><span class="role">co-producer</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> Elliot Boyd, <em>Artificial Bliss</em> — <a href="https://open.spotify.com/track/7kf82gaBAc0B6miT8y1m3O">Spotify</a></span><span class="dots"></span><span class="role">producer</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> LMNOP, <em>De Doelen</em>, NL — <a href="https://open.spotify.com/album/5w2rGFBFId0z9LFScwrKPl">Spotify</a></span><span class="dots"></span><span class="role">bass player</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2023</strong> LMNOP, <em>Arboretum</em>, NL — <a href="https://open.spotify.com/album/1O8kw9WxP2NBtlPjDkk6Lm">Spotify</a></span><span class="dots"></span><span class="role">bass player</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2022</strong> a fungus, <em>It Already Does That</em>, NL — <a href="https://open.spotify.com/album/52vF5BFChewuxnWhfKpVhH">Spotify</a></span><span class="dots"></span><span class="role">producer</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2021</strong> Bby Eco, <em>Ccrush</em>, NL — <a href="https://open.spotify.com/track/77wrq2VhD4s9bHT7Zzl77c">Spotify</a></span><span class="dots"></span><span class="role">co-producer</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> ity, <em>Imaginarium</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mastering</span></div>
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> ity, <em>On The Run</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mastering</span></div>
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> ity, <em>Penguin King</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mastering</span></div>
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> ity, <em>Fun</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mastering</span></div>
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> Yoong, <em>It's Easy</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> Lyckle de Jong &amp; Kim David Bots, <em>Land of the Few and Far Between / Songs for St. Michel</em> — <a href="https://lyckledejongandkimdavidbots.bandcamp.com/album/land-of-the-few-and-far-between-songs-for-st-michel">Bandcamp</a></span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> Nicolini, <em>Girma Come In My Light</em> — <a href="https://nicolini.bandcamp.com/track/girma-come-in-my-light">Bandcamp</a></span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> Project X, <em>Project X</em> — <a href="https://project--x.bandcamp.com/album/project-x">Bandcamp</a></span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> Penpal Post, <em>Crowd Rock</em> — <a href="https://penpalpost.bandcamp.com/album/crowd-rock">Bandcamp</a></span><span class="dots"></span><span class="role">co-production, mixing &amp; mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> Penpal Post, <em>Reality's Compellingness</em> — <a href="https://penpalpost.bandcamp.com/track/realitys-compellingness">Bandcamp</a></span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> inkscreen, <em>photo finish</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mastering &amp; additional mixing</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> Seedlink⁺, <em>Greetings from... Seedlink City</em></span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> emeel, <em>Softspoken</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> 1LDK, <em>Femme Fatale</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> South of North, <em>Visitation EP</em> — <a href="https://southofnorthamsterdam.bandcamp.com/album/visitation-ep">Bandcamp</a></span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> South of North, <em>Best Of</em> — <a href="https://southofnorthamsterdam.bandcamp.com/album/best-of">Bandcamp</a></span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> Born Weekend, release — <a href="https://bornweekend.bandcamp.com/">Bandcamp</a></span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> Personal Trainer, <em>The Feeling / Babyolifantjes</em> — <a href="https://personaltrainer.bandcamp.com/album/the-feeling-babyolifantjes">Bandcamp</a></span><span class="dots"></span><span class="role">mixing</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> Spotify release — <a href="https://open.spotify.com/album/7jw9hYcS5aYRtonjkLwNWE">Release 1</a></span><span class="dots"></span><span class="role">mixing &amp; mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> Spotify release — <a href="https://open.spotify.com/album/2gMWZBehKivetXBb6I0n10">Release 2</a></span><span class="dots"></span><span class="role">mixing &amp; mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> Spotify release — <a href="https://open.spotify.com/album/2g4PvM2h9jYeWwqPo8WDwV">Release 3</a></span><span class="dots"></span><span class="role">mixing &amp; mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> Go Me, <em>Don't Forget To (Shake It) / Play Button</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> ity, <em>No Road No Problem</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> Yoong, <em>Nonfiction</em>, Seedlink⁺</span><span class="dots"></span><span class="role">additional mixing &amp; mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> Cardigan Inn, <em>As in Sweater Hotel</em> — <a href="https://cardiganinn.bandcamp.com/album/as-in-sweater-hotel">Bandcamp</a></span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> G.C. Heemskerk &amp; Shani Leseman, <em>Bericht van de Duif</em>, Boijmans Van Beuningen — <a href="https://www.dewibekker.com/berichtvandeduif">Project</a></span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> Spotify release — <a href="https://open.spotify.com/album/7jw9hYcS5aYRtonjkLwNWE">Release</a></span><span class="dots"></span><span class="role">mixing &amp; mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> Spotify release — <a href="https://open.spotify.com/album/7HN4kf1xpUOLGM7xrVMnyP">Release</a></span><span class="dots"></span><span class="role">mixing &amp; mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2023</strong> Seedlink⁺, <em>Full Size Run</em></span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2023</strong> South of North, <em>Best Of</em> — <a href="https://southofnorthamsterdam.bandcamp.com/album/best-of">Bandcamp</a></span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2022</strong> Seedlink⁺, <em>Flat White</em></span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2022</strong> Spotify release — <a href="https://open.spotify.com/album/7HN4kf1xpUOLGM7xrVMnyP">Release</a></span><span class="dots"></span><span class="role">mixing &amp; mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2021</strong> Yoong, <em>Chalk</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2021</strong> skylar &amp; emeel, <em>Shatter Shatter</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2021</strong> mMega, <em>cloudTherapy</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mixing &amp; mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2021</strong> skylar, <em>Flowerlovethesis</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2020</strong> Tumy, <em>Homeseek</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mixing &amp; mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2020</strong> Seedlink⁺, <em>Floor 74</em></span><span class="dots"></span><span class="role">mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2020</strong> a fungus, <em>Health/Trace</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mixing &amp; mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2020</strong> DJ Unknown Artist, <em>Now That's What I Call A Mysterious Persona</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mixing &amp; mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2020</strong> ity, <em>Backup/Bye</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mixing &amp; mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2020</strong> skylar, <em>Fantasies Are Enough</em>, Seedlink⁺</span><span class="dots"></span><span class="role">mixing &amp; mastering</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2019</strong> Seedlink⁺, <em>Forthcoming</em></span><span class="dots"></span><span class="role">mastering</span></div>
+
+          </div>
+        </section>
+
+
+        <section class="archive-category">
+          <h2 class="archive-heading">Film</h2>
+          <div class="archive-entries">
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> <em>Idak Idak Idak</em>, Kae Oktorina &amp; Christopher Tym — <a href="https://vimeo.com/1189873630">Vimeo</a></span><span class="dots"></span><span class="role">film mix</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> <em>Zaanse Mayonaise x Pockies</em>, reg. Suzanne Koopstra — <a href="https://vimeo.com/1148502232">Vimeo</a></span><span class="dots"></span><span class="role">film mix</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> <em>300 Days</em>, reg. Thieu Kessels — <a href="https://thieukessels.com/video">Project</a></span><span class="dots"></span><span class="role">film mix</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> <em>The Meeting: Zeppelin</em>, reg. Nadine Jansen, Nederlands Film Festival — <a href="https://www.filmfestival.nl/film/de-ontmoeting-zeppelin">NFF</a></span><span class="dots"></span><span class="role">film mix &amp; sound design</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> <em>Baby Reni for Pop</em> — <a href="https://vimeo.com/1007583219">Vimeo</a></span><span class="dots"></span><span class="role">music composition &amp; sound design</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> <em>Exegi Monumentum</em>, Antonina Białobrzeska, NFF — <a href="https://www.filmfestival.nl/film/exegi-monumentum">NFF</a></span><span class="dots"></span><span class="role">sound design &amp; film mix</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> <em>On View: After a Tempest</em>, Felix Meritis — <a href="https://felixmeritis.nl/programma/on-view-after-a-tempest/">Project</a></span><span class="dots"></span><span class="role">sound design &amp; film mix</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> <em>Saccade</em>, Christopher Tym — <a href="https://homecinema.video/saccade-christopher-tym">Home Cinema</a></span><span class="dots"></span><span class="role">film mix</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> <em>Rijksmuseum | Art Explorer 1/3</em>, reg. Suzanne Koopstra — <a href="https://vimeo.com/1036786729">Vimeo</a></span><span class="dots"></span><span class="role">film mix</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> <em>Rijksmuseum | Art Explorer 2/3</em>, reg. Suzanne Koopstra — <a href="https://vimeo.com/1039655785">Vimeo</a></span><span class="dots"></span><span class="role">film mix</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> <em>Rijksmuseum | Art Explorer 3/3</em>, reg. Suzanne Koopstra — <a href="https://vimeo.com/1039675345">Vimeo</a></span><span class="dots"></span><span class="role">film mix</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> <em>Lee Ufan for Rijksmuseum</em>, reg. Suzanne Koopstra — <a href="https://vimeo.com/952380481">Vimeo</a></span><span class="dots"></span><span class="role">film mix</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> <em>AVRO-TROS — Ook ik ben mezelf</em>, Joost Klein, reg. Suzanne Koopstra — <a href="https://vimeo.com/941893341">Episode 1</a></span><span class="dots"></span><span class="role">sound design &amp; film mix</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> <em>AVRO-TROS — Ook ik ben artiest</em>, Joost Klein, reg. Suzanne Koopstra — <a href="https://vimeo.com/941892051">Episode 2</a></span><span class="dots"></span><span class="role">film mix</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> <em>AVRO-TROS — Ook ik ben gevoelig</em>, Joost Klein, reg. Suzanne Koopstra — <a href="https://vimeo.com/941867805">Episode 3</a></span><span class="dots"></span><span class="role">sound design &amp; film mix</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> <em>AVRO-TROS — Ook ik ben Nederland</em>, Joost Klein, reg. Suzanne Koopstra — <a href="https://vimeo.com/941899368">Episode 4</a></span><span class="dots"></span><span class="role">sound design &amp; film mix</span></div>
+
+          </div>
+        </section>
+
+
+        <section class="archive-category">
+          <h2 class="archive-heading">Theater</h2>
+          <div class="archive-entries">
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> <em>No Men Beyond This Point</em>, Blond &amp; Cynisch — <a href="https://www.blondencynisch.nl/no-men-beyond-this-point">Project</a></span><span class="dots"></span><span class="role">music composition &amp; sound design</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025 / 2026</strong> <em>AFTERMYTH (And We Shimmered As We Crossed From One Reality To Another…)</em>, Noha Ramadan — <a href="https://www.lifelongburning.eu/creative-crossroads/noha-ramadan">Project</a></span><span class="dots"></span><span class="role">performance / installation mix</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2025</strong> <em>HEN</em>, Theater Bellevue / Het Nationale Theater — <a href="https://www.hnt.nl/nl/hen-archief-t8bq">Project</a></span><span class="dots"></span><span class="role">music composition &amp; sound design</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> <em>Circusnachten</em>, Blond &amp; Cynisch — <a href="https://www.blondencynisch.nl/#gallery">Project</a></span><span class="dots"></span><span class="role">music composition &amp; sound design</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2024</strong> <em>ROOF</em>, Theater Bellevue / Likeminds — <a href="https://www.theaterbellevue.nl/agenda/roof-1ymc">Project</a></span><span class="dots"></span><span class="role">music composition &amp; sound design</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2023</strong> <em>FREAKY FRIDAY FACE OFF</em>, De Warme Winkel — <a href="https://dewarmewinkel.nl/voorstellingen/freaky-friday-face-off/">Project</a></span><span class="dots"></span><span class="role">music composition &amp; sound design</span></div>
+
+          </div>
+        </section>
+
+
+        <section class="archive-category">
+          <h2 class="archive-heading">Live</h2>
+          <div class="archive-entries">
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> From 2 — <a href="https://nl.ra.co/events/2419147">Resident Advisor</a></span><span class="dots"></span><span class="role">live performance</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> From 2 — <a href="https://www.nts.live/events/nts-amsterdam-2026">NTS Amsterdam</a></span><span class="dots"></span><span class="role">live performance</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> From 2 — <a href="https://www.instagram.com/p/DbJA6vLjosM/">Instagram</a></span><span class="dots"></span><span class="role">live performance</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> From 2 — <a href="https://spaceistheplace.eu/keep-space-fest/">Keep Space Fest</a></span><span class="dots"></span><span class="role">live performance</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> Toverberg w/ From 2 — <a href="https://www.kioskradio.com/episode/2026-07-04/toverberg-w-from-2">Kiosk Radio</a></span><span class="dots"></span><span class="role">radio performance</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> From 2 — <a href="https://www.instagram.com/p/DZZvZXPN12z/">Instagram</a></span><span class="dots"></span><span class="role">live performance</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> From 2 — <a href="https://www.mainsdoeuvres.org/agenda/tweak-soundsystem-x-south-of-north-spring-festival">Mains d'Œuvres / South of North Spring Festival</a></span><span class="dots"></span><span class="role">live performance</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> From 2 — <a href="https://occii.org/events/son-from2/">OCCII</a></span><span class="dots"></span><span class="role">live performance</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> From 2 — <a href="https://nl.ra.co/events/2538482">Resident Advisor</a></span><span class="dots"></span><span class="role">live performance</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> Jespfur — <a href="https://www.nts.live/events/nts-amsterdam-2026">NTS</a></span><span class="dots"></span><span class="role">live performance</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> Jespfur — <a href="https://events.musicofourdesire.com/event/aief-jespfur-iftangible-release-show-concert-london-united-kingdom">London release show</a></span><span class="dots"></span><span class="role">live performance</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> Jespfur — <a href="https://www.paradiso.nl/programma/jespfur/2889023">Paradiso</a></span><span class="dots"></span><span class="role">live performance</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2020</strong> a fungus — <a href="https://fr-nt.nl/2020/12/11/een-front-le-guess-who-livesessie-a-fungus/">Een Front / Le Guess Who?</a></span><span class="dots"></span><span class="role">live performance</span></div>
+
+            <div class="archive-entry"><span class="archive-description">a fungus — <a href="https://www.paradiso.nl/programma/pop-trading-company-paradiso/2695880">Pop Trading Company / Paradiso</a></span><span class="dots"></span><span class="role">live performance · date tbc</span></div>
+
+            <div class="archive-entry"><span class="archive-description">Bby Eco — <a href="https://dekmantel.com/artists/bby-eco">Dekmantel</a></span><span class="dots"></span><span class="role">live performance · date tbc</span></div>
+
+            <div class="archive-entry"><span class="archive-description">Bby Eco — <a href="https://botanique.be/nl/artiest/bby-eco">Botanique</a></span><span class="dots"></span><span class="role">live performance · date tbc</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> Penpal Post, <em>Live at OCCII</em> — <a href="https://penpalpost.bandcamp.com/album/live-at-occii">Bandcamp</a></span><span class="dots"></span><span class="role">live recording</span></div>
+
+          </div>
+        </section>
+
+
+        <section class="archive-category">
+          <h2 class="archive-heading">Curation</h2>
+          <div class="archive-entries">
+
+            <div class="archive-entry"><span class="archive-description">Seedlink — <a href="https://events.musicofourdesire.com/nl/event/use3-tourist-trap-seed-link-event-amsterdam-netherlands">USE3 / Tourist Trap</a></span><span class="dots"></span><span class="role">event curation</span></div>
+
+            <div class="archive-entry"><span class="archive-description">Seedlink — <a href="https://www.garagenoord.com/club/seedlink">Garage Noord</a></span><span class="dots"></span><span class="role">event curation</span></div>
+
+            <div class="archive-entry"><span class="archive-description">Seedlink⁺ — <a href="https://www.garagenoord.com/club/seedlink-plus">Garage Noord</a></span><span class="dots"></span><span class="role">event curation</span></div>
+
+            <div class="archive-entry"><span class="archive-description">Seedlink — <a href="https://subbacultcha.nl/event/seedlink-subbacultcha-invites-deleted-ny/">Subbacultcha invites Deleted NY</a></span><span class="dots"></span><span class="role">event curation</span></div>
+
+            <div class="archive-entry"><span class="archive-description">Seedlink — <a href="https://subbacultcha.nl/event/seedlink-kanaal40/">Kanaal40</a></span><span class="dots"></span><span class="role">event curation</span></div>
+
+            <div class="archive-entry"><span class="archive-description">Seedlink — <a href="https://subbacultcha.nl/event/simmer-with-seedlink/">Simmer with Seedlink</a></span><span class="dots"></span><span class="role">event curation</span></div>
+
+            <div class="archive-entry"><span class="archive-description">Seedlink — <a href="https://subbacultcha.nl/event/bassvictim/">Bassvictim</a></span><span class="dots"></span><span class="role">event curation</span></div>
+
+          </div>
+        </section>
+
+
+        <section class="archive-category">
+          <h2 class="archive-heading">FOH</h2>
+          <div class="archive-entries">
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> <em>Imaginarium</em>, Hartwig Art Foundation — <a href="https://www.hartwigproxy.nl/programme/imaginarium">Hartwig</a></span><span class="dots"></span><span class="role">front of house</span></div>
+
+            <div class="archive-entry"><span class="archive-description"><strong>2026</strong> <em>Bring Your Own Book Fare</em>, CoreCore — <a href="https://www.instagram.com/p/DeZFaDdjr-9/">Instagram</a></span><span class="dots"></span><span class="role">front of house</span></div>
+
+          </div>
+        </section>
+
+
+        <section class="archive-category">
+          <h2 class="archive-heading">Education</h2>
+          <div class="archive-entries">
+
+            <div class="archive-entry"><span class="archive-description"><strong>2023</strong> Conservatorium Haarlem, Bachelor Electronic Music — NL</span><span class="dots"></span><span class="role">bachelor</span></div>
+
+          </div>
+        </section>
+
+      </section>
+
+
+      <!-- MUSIC -->
+
+      <section class="panel" id="music">
+
+        <div class="panel-title">Selected recordings / Listen</div>
+
+        <h3 class="music-category">Albums / Spotify</h3>
+
+        <div class="music-item">
+          <div class="music-title">ity — Imaginarium</div>
+          <div class="music-meta">2026 · Mastering</div>
+          <iframe
+            class="spotify"
+            src="https://open.spotify.com/embed/album/2Saa2Tug7por4EBFdZKXfV?utm_source=generator&theme=0"
+            height="352"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy">
+          </iframe>
+        </div>
+
+        <div class="music-item">
+          <div class="music-title">a fungus — Field Relief</div>
+          <div class="music-meta">2025 · Production</div>
+          <iframe
+            class="spotify"
+            src="https://open.spotify.com/embed/album/5kTU3vt2DzIXyNteROC3Hw?utm_source=generator&theme=0"
+            height="352"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy">
+          </iframe>
+        </div>
+
+        <div class="music-item">
+          <div class="music-title">Go Me — Don't Forget To (Shake It) / Play Button</div>
+          <div class="music-meta">2024 · Production / Mastering</div>
+          <iframe
+            class="spotify"
+            src="https://open.spotify.com/embed/album/3ZAQYJYEuTq1j9l272jfYQ?utm_source=generator&theme=0"
+            height="352"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy">
+          </iframe>
+        </div>
+
+        <div class="music-item">
+          <div class="music-title">a fungus — It Already Does That</div>
+          <div class="music-meta">2022 · Production</div>
+          <iframe
+            class="spotify"
+            src="https://open.spotify.com/embed/album/52vF5BFChewuxnWhfKpVhH?utm_source=generator&theme=0"
+            height="352"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy">
+          </iframe>
+        </div>
+
+
+        <h3 class="music-category">Radio / SoundCloud</h3>
+
+        <div class="music-item">
+          <div class="music-title">ity — Imaginarium</div>
+          <div class="music-meta">Seedlink+ · SoundCloud</div>
+          <iframe
+            class="soundcloud"
+            scrolling="no"
+            allow="autoplay"
+            src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/seedlink_plus/sets/ity-imaginarium&color=%23000000&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false">
+          </iframe>
+        </div>
+
+
+        <h3 class="music-category">Video / YouTube</h3>
+
+        <div class="music-item">
+          <div class="music-title">ity and the boxes</div>
+          <div class="music-meta">Short documentary</div>
+          <iframe
+            class="youtube"
+            src="https://www.youtube.com/embed/Xz71pdpyPDw"
+            title="ity and the boxes"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+            loading="lazy">
+          </iframe>
+        </div>
+
+
+        <h3 class="music-category">Film / Vimeo</h3>
+
+        <div class="music-item">
+          <div class="music-title">Idak Idak Idak — Kae Oktorina &amp; Christopher Tym</div>
+          <div class="music-meta">Film mix</div>
+          <iframe
+            class="vimeo"
+            src="https://player.vimeo.com/video/1189873630"
+            title="Idak Idak Idak"
+            allow="autoplay; fullscreen; picture-in-picture"
+            allowfullscreen
+            loading="lazy">
+          </iframe>
+        </div>
+
+      </section>
+
+  </main>
+
+</div>
+
+
+<script>
+const tabs = document.querySelectorAll(".tab");
+const panels = document.querySelectorAll(".panel");
+
+function showTab(name) {
+  tabs.forEach(tab => {
+    const active = tab.dataset.tab === name;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-selected", active);
+  });
+
+  panels.forEach(panel => {
+    panel.classList.toggle("active", panel.id === name);
+  });
+
+  history.replaceState(null, "", "#" + name);
+}
+
+tabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    showTab(tab.dataset.tab);
+  });
+});
+
+const initialTab = window.location.hash.replace("#", "");
+
+if (["info", "archive", "music"].includes(initialTab)) {
+  showTab(initialTab);
+}
+
+// Open all external links in a new tab.
+document.querySelectorAll('a[href]').forEach(link => {
+  const url = new URL(link.href, window.location.href);
+
+  if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) {
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
+});
+</script>
+
+</body>
+</html>
